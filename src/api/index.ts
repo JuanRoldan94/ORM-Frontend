@@ -30,6 +30,11 @@ function consulta(parametros: Record<string, string | number | undefined>) {
 }
 
 export const api = {
+  auth: {
+    session: (token?: string) => http.post<Usuario>('/auth/session', undefined, token),
+    me: () => http.get<Usuario>('/auth/me'),
+  },
+
   usuarios: {
     listar: () => http.get<Usuario[]>('/usuarios'),
     crear: (datos: DatosUsuario) => http.post<Usuario>('/usuarios', datos),

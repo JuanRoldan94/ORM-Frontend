@@ -21,6 +21,7 @@ export interface Usuario extends Auditoria {
   IdUsuario: number
   Nombre: string
   Mail: string
+  FirebaseUid?: string | null
   Rol: Rol
 }
 

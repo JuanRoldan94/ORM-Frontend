@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import { Layout } from './componentes/Layout'
 import { BloqueoMantenimientoModulo } from './componentes/mantenimiento/BloqueoMantenimientoModulo'
 import { PantallaMantenimientoGlobal } from './componentes/mantenimiento/PantallaMantenimientoGlobal'
+import { Cargando } from './componentes/ui'
 import { MantenimientoProvider } from './mantenimiento/MantenimientoProvider'
 import { useMantenimiento } from './mantenimiento/useMantenimiento'
 import { AdminMantenimiento } from './paginas/AdminMantenimiento'
@@ -34,7 +35,8 @@ function GuardiaMantenimientoGlobal() {
 }
 
 function RequiereSesion() {
-  const { usuario } = useSesion()
+  const { usuario, cargandoSesion } = useSesion()
+  if (cargandoSesion) return <Cargando />
   return usuario ? <Outlet /> : <Navigate to="/ingresar" replace />
 }
 

@@ -47,27 +47,29 @@ function extraerMensaje(datos: unknown): string | null {
   return typeof message === 'string' ? message : null
 }
 
-async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
-  let respuesta: Response
+type TokenProvider = () => Promise<string | null>
+let tokenProvider: TokenProvider | null = null
 
-  // Enviar el rol del usuario actual en x-user-role para permitir el bypass de admin
-  let userRole: string | undefined
-  try {
-    const sesionTexto = localStorage.getItem('orm.sesion')
-    if (sesionTexto) {
-      const sesion = JSON.parse(sesionTexto) as { Rol?: string }
-      userRole = sesion.Rol
-    }
-  } catch {
-    // ignorar
-  }
+export function registrarProveedorToken(provider: TokenProvider | null) {
+  tokenProvider = provider
+}
+
+async function pedir<T>(
+  metodo: string,
+  ruta: string,
+  cuerpo?: unknown,
+  tokenOverride?: string,
+): Promise<T> {
+  let respuesta: Response
 
   const headers: Record<string, string> = {}
   if (cuerpo !== undefined) {
     headers['Content-Type'] = 'application/json'
   }
-  if (userRole) {
-    headers['x-user-role'] = userRole
+
+  const token = tokenOverride ?? (tokenProvider ? await tokenProvider() : null)
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
   }
 
   try {
@@ -112,8 +114,10 @@ async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise
 }
 
 export const http = {
-  get: <T>(ruta: string) => pedir<T>('GET', ruta),
-  post: <T>(ruta: string, cuerpo: unknown) => pedir<T>('POST', ruta, cuerpo),
+  get: <T>(ruta: string, tokenOverride?: string) =>
+    pedir<T>('GET', ruta, undefined, tokenOverride),
+  post: <T>(ruta: string, cuerpo?: unknown, tokenOverride?: string) =>
+    pedir<T>('POST', ruta, cuerpo, tokenOverride),
   patch: <T>(ruta: string, cuerpo: unknown) => pedir<T>('PATCH', ruta, cuerpo),
   delete: <T>(ruta: string) => pedir<T>('DELETE', ruta),
 }

@@ -63,9 +63,9 @@ export function Layout() {
   const visibles = (items: ItemNav[]) =>
     items.filter((i) => !i.soloAdmin || puedeGestionarUsuarios(usuario.Rol))
 
-  const cambiarUsuario = () => {
+  const cerrarSesion = async () => {
     setMasAbierto(false)
-    salir()
+    await salir()
     navegar('/ingresar')
   }
 
@@ -93,9 +93,9 @@ export function Layout() {
         </nav>
         <div className="barra-lateral__pie">
           {tarjetaUsuario}
-          <button type="button" className="btn btn--fantasma btn--ancho" onClick={cambiarUsuario}>
+          <button type="button" className="btn btn--fantasma btn--ancho" onClick={() => void cerrarSesion()}>
             <LogOut size={18} aria-hidden="true" />
-            Cambiar de usuario
+            Cerrar sesión
           </button>
         </div>
       </aside>
@@ -150,9 +150,9 @@ export function Layout() {
           ))}
         </nav>
         {tarjetaUsuario}
-        <button type="button" className="btn btn--secundario btn--ancho" onClick={cambiarUsuario}>
+        <button type="button" className="btn btn--secundario btn--ancho" onClick={() => void cerrarSesion()}>
           <LogOut size={18} aria-hidden="true" />
-          Cambiar de usuario
+          Cerrar sesión
         </button>
       </Modal>
     </div>
